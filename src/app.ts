@@ -84,19 +84,21 @@ if(themeSwitch) {
 if(!reducedMotion.matches && 'IntersectionObserver' in window) {
   const arrivals = new Map<Element, Animation>();
   const observer = new IntersectionObserver(entries => {
+    let row = 0;
     for(const entry of entries) {
-      if(!entry.isIntersecting) continue;
+      if(reducedMotion.matches || !entry.isIntersecting) continue;
       observer.unobserve(entry.target);
       if(entry.target.contains(document.activeElement)) continue;
+      const isRow = entry.target.matches('.home-section .project-index > li, .home-experience > div');
       const animation = entry.target.animate(
-        [{opacity:.86,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],
-        {duration:420,easing:'cubic-bezier(.22,1,.36,1)'}
+        [{opacity:isRow ? .72 : .86,transform:isRow ? 'translateY(9px)' : 'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],
+        {duration:420,delay:isRow ? Math.min(row++,2)*45 : 0,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'}
       );
       arrivals.set(entry.target,animation);
       animation.onfinish = animation.oncancel = () => arrivals.delete(entry.target);
     }
   },{threshold:.06});
-  document.querySelectorAll<HTMLElement>('.home-section, .experience-entry, .case-narrative > section, .photography-row').forEach(section => {
+  document.querySelectorAll<HTMLElement>('.home-section:not([aria-labelledby=work-heading],[aria-labelledby=experience-heading]), .home-section .project-index > li, .home-experience > div, .experience-entry, .case-narrative > section, .photography-row').forEach(section => {
     observer.observe(section);
     section.addEventListener('focusin', () => {
       observer.unobserve(section);
@@ -364,3 +366,57 @@ document.querySelectorAll<HTMLImageElement>('.project-image img').forEach(img =>
   img.addEventListener('error',fallback);
   if(img.complete && img.naturalWidth === 0) fallback();
 });
+
+// Carry the originating link across case studies without shared tab storage.
+const sources = {
+  home: ['/', 'Back home'],
+  projects: ['/projects/', 'Back to projects'],
+  experience: ['/experience/', 'Back to experience']
+} as const;
+
+function returnTarget(hash: string) {
+  const match = /^#from-(home|projects|experience)\.(project-[a-z0-9-]+|home-codifica|experience-codifica)$/.exec(hash);
+  if (!match) return;
+  const [path, label] = sources[match[1] as keyof typeof sources];
+  return {path, label, href: path + '#' + match[2]};
+}
+
+type Entry = {url: string | null; key: string};
+type BrowserNavigation = {entries(): Entry[]; currentEntry?: {index: number}; traverseTo(key: string): {finished: Promise<unknown>}};
+
+function setupProjectNavigation() {
+  const source = Object.entries(sources).find(([, [path]]) => path === location.pathname)?.[0];
+  if (source) {
+    document.querySelectorAll<HTMLAnchorElement>('.project-card, #home-codifica, #experience-codifica').forEach(link => {
+      link.hash = 'from-' + source + '.' + link.id;
+    });
+  }
+  const target = returnTarget(location.hash);
+  if (!target) return;
+  const next = document.querySelector<HTMLAnchorElement>('[data-next-project]');
+  if (next) next.hash = location.hash;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-project-return]')) {
+    link.href = target.href;
+    link.querySelector('span')!.textContent = target.label;
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const nav = (window as Window & {navigation?: BrowserNavigation}).navigation;
+      if (!nav?.currentEntry) return;
+      // Traverse only a contiguous run of case studies from the same source.
+      for (const entry of nav.entries().slice(0, nav.currentEntry.index).reverse()) {
+        if (!entry.url) break;
+        const url = new URL(entry.url);
+        if (url.origin !== location.origin) break;
+        if (url.pathname === target.path) {
+          event.preventDefault();
+          nav.traverseTo(entry.key).finished.catch(error => {
+            if (error?.name !== 'AbortError') location.assign(target.href);
+          });
+          return;
+        }
+        if (!/^\/projects\/[^/]+\/$/.test(url.pathname) || url.hash !== location.hash) break;
+      }
+    });
+  }
+}
+if (typeof location !== "undefined") setupProjectNavigation();
