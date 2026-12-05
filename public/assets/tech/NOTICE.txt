@@ -16,3 +16,13 @@ Tree-sitter: https://tree-sitter.github.io/tree-sitter/assets/images/tree-sitter
 
 Brand names and marks belong to their respective owners. Their use identifies
 technologies used in the portfolio and does not imply endorsement.
+
+Project color variants
+OpenAI monochrome usage: https://openai.com/brand/
+React, Node.js, Tailwind CSS and MongoDB hex metadata: https://github.com/simple-icons/simple-icons/blob/develop/data/simple-icons.json
+TypeScript: https://github.com/microsoft/TypeScript-Website/blob/v2/packages/typescriptlang-org/static/branding/ts-logo-128.svg
+Gemini: gemini-color.svg from Lobe Icons (MIT, above).
+CodeMirror: https://codemirror.net/style/logo.svg
+FastAPI: https://fastapi.tiangolo.com/img/favicon.png
+Firebase: https://firebase.google.com/static/images/brand-guidelines/logo-logomark.png
+PostgreSQL: https://www.postgresql.org/media/img/about/press/elephant.png

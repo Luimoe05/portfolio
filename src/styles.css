@@ -454,5 +454,28 @@ input:hover, textarea:hover { border-color: var(--color-underline); }
 
 .home-page { isolation: isolate; }
 .cursor-wake { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
-.cursor-wake canvas { position: absolute; top: 0; left: 0; width: 256px; height: 256px; }
+.cursor-wake canvas { position: absolute; top: 0; left: 0; width: 384px; height: 384px; }
 @media print, (forced-colors: active), (prefers-reduced-motion: reduce) { .cursor-wake { display: none; } }
+
+@media screen and (forced-colors: none) {
+  .project-stack .tech-icon { background-color: #fff; }
+  :where([data-theme="light"]) .project-stack .tech-icon { background-color: #000; }
+  .project-stack [data-tech="react"] { background-color: #61dafb; }
+  .project-stack [data-tech="nodedotjs"] { background-color: #5fa04e; }
+  .project-stack [data-tech="tailwindcss"] { background-color: #06b6d4; }
+  .project-stack [data-tech="mongodb"] { background-color: #47a248; }
+}
+.project-stack .tech-logo-image { border-radius: 0; }
+.salesforce-mark { display: inline-block; width: 26px; height: auto; vertical-align: middle; margin-right: 5px; }
+
+.introduction:has(.hero-knot) { grid-template-columns: minmax(0,1fr) 176px; }
+.hero-knot { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: 176px; aspect-ratio: 1; padding: 0; border: 0; }
+.hero-knot, .hero-knot:hover { background: transparent; }
+.hero-knot:disabled { opacity: 1; cursor: default; }
+.hero-knot canvas { display: block; width: 100%; height: auto; }
+@media (max-width:600px) {
+  .intro-heading-row:has(.hero-knot) { display: flex; align-items:center; justify-content:space-between; gap:8px; width:100%; margin-bottom:16px; }
+  .intro-heading-row:has(.hero-knot) h1 { margin:0; }
+  .hero-knot { width:clamp(48px,16vw,78px); flex:none; }
+}
+@media print { .hero-knot {display:none;} }

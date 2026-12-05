@@ -420,4 +420,7 @@ function setupProjectNavigation() {
   }
 }
 if (typeof location !== "undefined") setupProjectNavigation();
-if (headControl) import('./cursor-wake.ts').then(({mountWake})=>mountWake()).catch(()=>{});
+if (document.body?.classList.contains('home-page')) import('./cursor-wake.ts').then(({mountWake})=>mountWake()).catch(()=>{});
+
+const knotControl = document.querySelector<HTMLButtonElement>('.hero-knot');
+if(knotControl) import('./knot.ts').then(({mountKnot})=>mountKnot(knotControl)).catch(()=>{});
