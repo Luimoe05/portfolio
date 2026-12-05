@@ -420,3 +420,4 @@ function setupProjectNavigation() {
   }
 }
 if (typeof location !== "undefined") setupProjectNavigation();
+if (headControl) import('./cursor-wake.ts').then(({mountWake})=>mountWake()).catch(()=>{});

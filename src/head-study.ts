@@ -49,6 +49,12 @@ export async function mountHeadStudy(canvas: HTMLCanvasElement, control: HTMLBut
   let frame = 0;
   let previous = 0;
   let elapsed = 0;
+  // A diagonal wave gathers the printed zeros into the sculpture once.
+  let assembled = motion.matches;
+  const duration = 1.65;
+  let waveStart = assembled ? -Infinity : 0;
+  const scatter = Float32Array.from({length: columns * rows}, (_, i) =>
+    .5 + .5 * Math.sin(i * 12.9898 + Math.floor(i / columns) * 3.17));
   let width = 240;
   let height = 286;
   let inkColor = getComputedStyle(canvas).color;
@@ -65,6 +71,10 @@ export async function mountHeadStudy(canvas: HTMLCanvasElement, control: HTMLBut
     ink.font = `500 ${cellHeight * 1.3}px ui-monospace, SFMono-Regular, Menlo, monospace`;
     ink.textAlign = 'center';
     ink.textBaseline = 'middle';
+    const age = elapsed - waveStart;
+    const sweeping = age < duration;
+    const copper = lightTheme ? '#99451d' : '#ffbc83';
+    if(!sweeping) assembled = true;
     for(let row = 0; row < rows; row++) {
       for(let column = 0; column < columns; column++) {
         const offset = ((rows - 1 - row) * columns + column) * 4;
@@ -75,8 +85,29 @@ export async function mountHeadStudy(canvas: HTMLCanvasElement, control: HTMLBut
           || pixels[offset-4+3] < 128 || pixels[offset+4+3] < 128
           || pixels[offset-columns*4+3] < 128 || pixels[offset+columns*4+3] < 128;
         if(density < .2 && !edge && (column + row) % 2) continue;
-        ink.globalAlpha = edge ? .72 : .08 + .92 * Math.pow(density,2);
-        ink.fillText('0',(column+.5)*cellWidth,(row+.5)*cellHeight);
+        const alpha = edge ? .72 : .08 + .92 * density * density;
+        let x = (column+.5)*cellWidth;
+        let y = (row+.5)*cellHeight;
+        let crest = 0;
+        let loose = 0;
+        if(sweeping) {
+          const phase = Math.max(0, Math.min(1, (age - .82*row/rows - .24*column/columns)/.59));
+          crest = 16 * phase * phase * (1-phase) * (1-phase);
+          if(!assembled) {
+            loose = (1-phase)**3;
+            const seed = scatter[row*columns+column];
+            x += loose * (6 + 32*seed);
+            y -= loose * 9*seed;
+          }
+          ink.fillStyle = inkColor;
+        }
+        ink.globalAlpha = alpha * (1-.72*loose);
+        ink.fillText('0',x,y);
+        if(crest > .01) {
+          ink.fillStyle = copper;
+          ink.globalAlpha = crest * (.28 + .68 * alpha);
+          ink.fillText('0',x,y);
+        }
       }
     }
     ink.globalAlpha = 1;
@@ -110,11 +141,21 @@ export async function mountHeadStudy(canvas: HTMLCanvasElement, control: HTMLBut
   const sync = () => {
     cancelAnimationFrame(frame);
     previous = 0;
+    if((paused || motion.matches) && elapsed - waveStart < duration) {
+      waveStart = -Infinity;
+      if(!lost) draw();
+    }
     control.disabled = motion.matches;
     control.setAttribute('aria-pressed',String(paused));
     control.title = motion.matches ? 'Character head · reduced motion' : paused ? 'Resume head rotation' : 'Pause head rotation';
+    control.setAttribute('aria-label',control.title);
     if(!paused && visible && !document.hidden && !motion.matches && !lost) frame = requestAnimationFrame(tick);
   };
+  const highlight = () => {
+    if(!motion.matches && !paused && elapsed-waveStart >= duration) waveStart = elapsed;
+  };
+  control.addEventListener('pointerenter', event => { if(event.pointerType === 'mouse') highlight(); });
+  control.addEventListener('focus', () => { if(control.matches(':focus-visible')) highlight(); });
   control.addEventListener('click',() => {paused = !paused; sync();});
   motion.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);

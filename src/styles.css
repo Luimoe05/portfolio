@@ -451,3 +451,8 @@ input:hover, textarea:hover { border-color: var(--color-underline); }
 .case-study .back-link, .case-pagination a { min-height: 44px; }
 .case-pagination .back-link { margin: 0; }
 .project-card, #home-codifica, #experience-codifica { scroll-margin-top: 4rem; }
+
+.home-page { isolation: isolate; }
+.cursor-wake { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
+.cursor-wake canvas { position: absolute; top: 0; left: 0; width: 256px; height: 256px; }
+@media print, (forced-colors: active), (prefers-reduced-motion: reduce) { .cursor-wake { display: none; } }
