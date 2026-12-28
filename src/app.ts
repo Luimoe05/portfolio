@@ -84,21 +84,19 @@ if(themeSwitch) {
 if(!reducedMotion.matches && 'IntersectionObserver' in window) {
   const arrivals = new Map<Element, Animation>();
   const observer = new IntersectionObserver(entries => {
-    let row = 0;
     for(const entry of entries) {
       if(reducedMotion.matches || !entry.isIntersecting) continue;
       observer.unobserve(entry.target);
       if(entry.target.contains(document.activeElement)) continue;
-      const isRow = entry.target.matches('.home-section .project-index > li, .home-experience > div');
       const animation = entry.target.animate(
-        [{opacity:isRow ? .72 : .86,transform:isRow ? 'translateY(9px)' : 'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],
-        {duration:420,delay:isRow ? Math.min(row++,2)*45 : 0,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'}
+        [{opacity:.86, transform:'translateY(5px)'},{opacity:1, transform:'translateY(0)'}],
+        {duration:420, easing:'cubic-bezier(.22,1,.36,1)'}
       );
       arrivals.set(entry.target,animation);
       animation.onfinish = animation.oncancel = () => arrivals.delete(entry.target);
     }
   },{threshold:.06});
-  document.querySelectorAll<HTMLElement>('.home-section:not([aria-labelledby=work-heading],[aria-labelledby=experience-heading]), .home-section .project-index > li, .home-experience > div, .experience-entry, .case-narrative > section, .photography-row').forEach(section => {
+  document.querySelectorAll<HTMLElement>('.experience-entry, .technical-section, .photography-row').forEach(section => {
     observer.observe(section);
     section.addEventListener('focusin', () => {
       observer.unobserve(section);
@@ -378,7 +376,8 @@ function returnTarget(hash: string) {
   const match = /^#from-(home|projects|experience)\.(project-[a-z0-9-]+|home-codifica|experience-codifica)$/.exec(hash);
   if (!match) return;
   const [path, label] = sources[match[1] as keyof typeof sources];
-  return {path, label, href: path + '#' + match[2]};
+  const anchor = match[2] === 'home-codifica' ? 'project-codifica' : match[2];
+  return {path, label, href: path + '#' + anchor};
 }
 
 type Entry = {url: string | null; key: string};
@@ -387,7 +386,7 @@ type BrowserNavigation = {entries(): Entry[]; currentEntry?: {index: number}; tr
 function setupProjectNavigation() {
   const source = Object.entries(sources).find(([, [path]]) => path === location.pathname)?.[0];
   if (source) {
-    document.querySelectorAll<HTMLAnchorElement>('.project-card, #home-codifica, #experience-codifica').forEach(link => {
+    document.querySelectorAll<HTMLAnchorElement>('.project-card, #experience-codifica').forEach(link => {
       link.hash = 'from-' + source + '.' + link.id;
     });
   }
@@ -420,7 +419,3 @@ function setupProjectNavigation() {
   }
 }
 if (typeof location !== "undefined") setupProjectNavigation();
-if (document.body?.classList.contains('home-page')) import('./cursor-wake.ts').then(({mountWake})=>mountWake()).catch(()=>{});
-
-const knotControl = document.querySelector<HTMLButtonElement>('.hero-knot');
-if(knotControl) import('./knot.ts').then(({mountKnot})=>mountKnot(knotControl)).catch(()=>{});

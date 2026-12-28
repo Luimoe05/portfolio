@@ -14,14 +14,13 @@ export interface Project {
   problem: string;
   decisions: [title: string, body: string][];
   outcome: string;
-  flow: string[];
   imageCaption: string;
 }
 
 export const projects: Project[] = [
   {
     slug: 'repo-ai', name: 'RepoAI', category: 'AI developer tool',
-    summary: 'I built RepoAI to answer questions about unfamiliar GitHub repositories using the source code.',
+    summary: 'A Q&A tool for exploring GitHub repositories.',
     image: '/assets/repo-ai.jpg', imageType: 'screenshot',
     alt: 'RepoAI homepage with a GitHub repository input and the prompt: Ask it questions instead.',
     source: 'https://github.com/Luimoe05/repo-ai', live: 'https://repo-ai-six.vercel.app/',
@@ -34,12 +33,11 @@ export const projects: Project[] = [
       ['Connect the whole workflow.', 'FastAPI exposes ingestion and query endpoints to the React and TypeScript frontend. I deployed the frontend on Vercel and the API on Render, with SlowAPI rate limiting and Pydantic-based environment configuration.']
     ],
     outcome: 'I shipped a tool that takes a GitHub URL and answers questions using relevant passages from the code.',
-    flow: ['GitHub repository', 'Tree-sitter parsing', 'Pinecone retrieval', 'Grounded answer'],
     imageCaption: 'The live RepoAI homepage, captured October 2026.'
   },
   {
     slug: 'codifica', name: 'Codifica', category: 'Browser-based learning',
-    summary: 'I built a multilingual coding tutor and cut its response time by 35%.',
+    summary: 'A browser-based code editor with a multilingual tutor.',
     image: '/assets/codifica.webp', imageType: 'artwork',
     alt: 'Codifica’s original iridescent purple C project artwork.',
     source: 'https://github.com/FTLSunstack/FTLCapstone', live: null,
@@ -52,12 +50,11 @@ export const projects: Project[] = [
       ['Iterate with real feedback.', 'Feedback from 30+ users informed the experience. I refined API call patterns and prompt structure to improve the AI assistant’s response time.']
     ],
     outcome: 'Working with Heiryn Hernandez Rojas and Joanna Echeverri Porras, I helped ship a browser-based coding environment in ten weeks. I built its multilingual tutor and cut its response time by 35%.',
-    flow: ['Write in the browser', 'Run with Judge0', 'Ask the AI tutor', 'Learn in your language'],
     imageCaption: 'Original Codifica project artwork from the team repository. The former deployment is no longer available.'
   },
   {
     slug: 'creators-fiu', name: 'CreatorsFIU', category: 'Student marketplace',
-    summary: 'I built the homepage, sign-in, and cross-device sync for FIU’s student marketplace.',
+    summary: 'A marketplace for work made by FIU students.',
     image: '/assets/creators-fiu.jpg', imageType: 'screenshot',
     alt: 'CreatorsFIU homepage featuring its blue and gold wordmark, marketplace search, and palm tree artwork.',
     source: 'https://github.com/CreatorsFIU-initBuild/demoDAY', live: null,
@@ -70,7 +67,6 @@ export const projects: Project[] = [
       ['Give the team a shared scope.', '20+ user stories translated the marketplace idea into concrete development work and helped guide the team’s sprints.']
     ],
     outcome: 'Our seven-person team launched the marketplace at INIT Demo Day. I built the responsive homepage, sign-in, and cross-device sync.',
-    flow: ['Discover the marketplace', 'Sign in with Firebase', 'Sync across devices', 'Connect with students'],
     imageCaption: 'The CreatorsFIU homepage image published in the project repository.'
   }
 ];
